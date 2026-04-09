@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Secret Diary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@400;600&family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(to bottom right, #fef3c7, #fce7f3, #f3e8ff);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Decorations */
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .decoration {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Music Player */
+        .music-player {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        .music-button {
+            width: 56px;
+            height: 56px;
+            background: rgba(254, 243, 199, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid #fcd34d;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .music-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .music-controls {
+            position: absolute;
+            top: 70px;
+            right: 0;
+            background: rgba(255, 251, 235, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid #fde68a;
+            border-radius: 16px;
+            padding: 16px;
+            width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .music-player:hover .music-controls {
+            display: block;
+        }
+
+        .music-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.9rem;
+            color: #78350f;
+            margin-bottom: 12px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .volume-slider {
+            flex: 1;
+            height: 8px;
+            background: #fcd34d;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .music-status {
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.8rem;
+            color: #92400e;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .music-note {
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.7rem;
+            color: rgba(146, 64, 14, 0.7);
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        /* Diary Book */
+        .diary-book {
+            position: relative;
+            perspective: 1500px;
+        }
+
+        .diary-book::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            background: linear-gradient(to bottom right, rgba(120, 53, 15, 0.2), rgba(190, 24, 93, 0.2));
+            border-radius: 8px;
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        .diary-book > div:not(.book-binding) {
+            position: relative;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(139, 69, 19, 0.1);
+            overflow: hidden;
+        }
+
+        /* Book Binding */
+        .book-binding {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 48px;
+            background: linear-gradient(to right, #92400e, #b45309, #d97706);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        .binding-rings {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            padding: 16px 0;
+        }
+
+        .binding-rings::before,
+        .binding-rings::after {
+            content: '';
+            display: block;
+            height: 4px;
+            background: rgba(120, 53, 15, 0.4);
+            margin: 0 4px;
+        }
+
+        /* Diary Content */
+        .diary-content {
+            margin-left: 48px;
+            min-height: 600px;
+            position: relative;
+        }
+
+        /* Toggle Button */
+        .toggle-button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 20;
+            padding: 8px 16px;
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 24px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .toggle-button:hover {
+            background: #fde68a;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            min-height: 600px;
+            padding: 32px 48px;
+        }
+
+        .page.active {
+            display: block;
+            animation: pageFlip 0.5s ease-out;
+        }
+
+        @keyframes pageFlip {
+            from {
+                opacity: 0.8;
+                transform: rotateY(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: rotateY(0deg);
+            }
+        }
+
+        /* Paper Texture */
+        .page {
+            background-color: #fefdf8;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 31px,
+                    rgba(139, 69, 19, 0.08) 31px,
+                    rgba(139, 69, 19, 0.08) 32px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(139, 69, 19, 0.03) 0%,
+                    transparent 10%,
+                    transparent 90%,
+                    rgba(139, 69, 19, 0.03) 100%
+                );
+        }
+
+        /* Home Page */
+        .home-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .home-content {
+            text-align: center;
+        }
+
+        .home-icon {
+            font-size: 4rem;
+            margin-bottom: 24px;
+        }
+
+        .home-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            color: #78350f;
+            margin-bottom: 16px;
+        }
+
+        .home-quote {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            color: #92400e;
+            font-style: italic;
+            margin-bottom: 32px;
+        }
+
+        /* Buttons */
+        .button {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            margin: 0 8px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .button-primary {
+            background: linear-gradient(to right, #fda4af, #fbcfe8);
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: linear-gradient(to right, #fb7185, #f9a8d4);
+        }
+
+        .button-secondary {
+            background: linear-gradient(to right, #ddd6fe, #c7d2fe);
+            color: white;
+        }
+
+        .button-secondary:hover {
+            background: linear-gradient(to right, #c4b5fd, #a5b4fc);
+        }
+
+        .button-save {
+            background: linear-gradient(to right, #fb7185, #f472b6);
+            color: white;
+        }
+
+        .button-cancel {
+            background: #fde68a;
+            color: #78350f;
+        }
+
+        .button-delete {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        /* List Page */
+        .list-page {
+            overflow-y: auto;
+            max-height: 700px;
+        }
+
+        .close-button {
+            position: absolute;
+            left: 48px;
+            top: 32px;
+            width: 40px;
+            height: 40px;
+            background: #fde68a;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .close-button:hover {
+            background: #fcd34d;
+        }
+
+        .list-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #78350f;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .title-underline {
+            width: 128px;
+            height: 4px;
+            background: #fcd34d;
+            margin: 0 auto 32px;
+            border-radius: 2px;
+        }
+
+        .new-entry-card {
+            width: 100%;
+            padding: 24px;
+            background: linear-gradient(to right, #ffe4e6, #fce7f3);
+            border: 2px dashed #fb7185;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .new-entry-card:hover {
+            background: linear-gradient(to right, #fecdd3, #fbcfe8);
+        }
+
+        .new-entry-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .new-entry-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            color: #be123c;
+        }
+
+        /* Entries Grid */
+        .entries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .entry-card {
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #fde68a;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 23px,
+                    rgba(139, 69, 19, 0.05) 23px,
+                    rgba(139, 69, 19, 0.05) 24px
+                );
+        }
+
+        .entry-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            background: #fffbeb;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .entry-mood {
+            font-size: 2rem;
+        }
+
+        .entry-date {
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.8rem;
+            color: #92400e;
+        }
+
+        .entry-card-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #78350f;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .entry-preview {
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.9rem;
+            color: #92400e;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .entry-corner {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .corner-decoration {
+            width: 32px;
+            height: 32px;
+            border-right: 2px solid #fcd34d;
+            border-bottom: 2px solid #fcd34d;
+            border-bottom-right-radius: 8px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 64px 16px;
+            color: #92400e;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .empty-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .empty-subtext {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+
+        /* Editor Page */
+        .editor-date {
+            text-align: right;
+            margin-bottom: 24px;
+        }
+
+        .date-display {
+            display: inline-block;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #78350f;
+            border-bottom: 2px solid #fcd34d;
+            padding-bottom: 4px;
+        }
+
+        .mood-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .mood-label {
+            font-family: 'Dancing Script', cursive;
+            color: #78350f;
+            font-size: 1.1rem;
+        }
+
+        .mood-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mood-button {
+            width: 40px;
+            height: 40px;
+            font-size: 1.5rem;
+            background: #fffbeb;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mood-button:hover {
+            background: #fef3c7;
+        }
+
+        .mood-button.selected {
+            background: #fde68a;
+            transform: scale(1.25);
+            box-shadow: 0 0 0 2px #f59e0b;
+        }
+
+        .entry-title {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px dashed #fcd34d;
+            outline: none;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #78350f;
+            padding: 8px 0;
+            margin-bottom: 24px;
+        }
+
+        .entry-title::placeholder {
+            color: rgba(252, 211, 77, 0.5);
+        }
+
+        .entry-content {
+            width: 100%;
+            min-height: 300px;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            color: #78350f;
+            resize: none;
+            line-height: 32px;
+            margin-bottom: 32px;
+        }
+
+        .entry-content::placeholder {
+            color: rgba(252, 211, 77, 0.5);
+        }
+
+        .editor-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 2px dashed #fcd34d;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .diary-content {
+                margin-left: 32px;
+            }
+
+            .book-binding {
+                width: 32px;
+            }
+
+            .page {
+                padding: 24px;
+            }
+
+            .home-title {
+                font-size: 2rem;
+            }
+
+            .list-title {
+                font-size: 2rem;
+            }
+
+            .entries-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button {
+                margin: 8px 0;
+                display: block;
+                width: 100%;
+            }
+
+            .editor-actions {
+                flex-direction: column;
+            }
+
+            .action-group {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .action-group .button {
+                width: 100%;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Decorations -->
+    <div class="decorations">
+        <div class="decoration" style="top: 10%; left: 10%;">🌸</div>
+        <div class="decoration" style="top: 20%; right: 20%;">🦋</div>
+        <div class="decoration" style="bottom: 30%; left: 15%;">✨</div>
+        <div class="decoration" style="bottom: 10%; right: 10%;">🌺</div>
+        <div class="decoration" style="top: 50%; right: 5%;">💐</div>
+    </div>
+
+    <!-- Music Player -->
+    <div class="music-player">
+        <button id="musicBtn" class="music-button" title="Play Music">
+            🎵
+        </button>
+        <div id="musicControls" class="music-controls">
+            <div class="music-title">Background Music</div>
+            <div class="volume-control">
+                <span>🔈</span>
+                <input type="range" id="volumeSlider" min="0" max="100" value="30" class="volume-slider">
+                <span>🔊</span>
+            </div>
+            <div id="musicStatus" class="music-status">Click to play</div>
+            <div class="music-note">Add your music file in code</div>
+        </div>
+        <audio id="bgMusic" loop>
+            <source src="https://www.orangefreesounds.com/wp-content/uploads/2021/06/Soft-piano-song.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <!-- Main Diary Container -->
+    <div class="container">
+        <div class="diary-book">
+            <!-- Book Binding -->
+            <div class="book-binding">
+                <div class="binding-rings"></div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="diary-content">
+                <!-- Toggle Button -->
+                <button id="toggleListBtn" class="toggle-button">📚 All Entries</button>
+
+                <!-- Home Page -->
+                <div id="homePage" class="page home-page active">
+                    <div class="home-content">
+                        <div class="home-icon">📔</div>
+                        <h1 class="home-title">My Secret Diary</h1>
+                        <p class="home-quote">"Every page holds a memory..."</p>
+                        <button id="newEntryBtn" class="button button-primary">✍️ Write New Entry</button>
+                        <button id="readEntriesBtn" class="button button-secondary">📚 Read Entries</button>
+                    </div>
+                </div>
+
+                <!-- Entry List Page -->
+                <div id="listPage" class="page list-page">
+                    <button id="closeListBtn" class="close-button">✕</button>
+                    <h2 class="list-title">My Diary Entries</h2>
+                    <div class="title-underline"></div>
+                    
+                    <button id="newEntryFromListBtn" class="new-entry-card">
+                        <div class="new-entry-icon">✍️</div>
+                        <div class="new-entry-text">Write a new entry</div>
+                    </button>
+
+                    <div id="entriesGrid" class="entries-grid">
+                        <!-- Entries will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Entry Editor Page -->
+                <div id="editorPage" class="page editor-page">
+                    <div id="editorDate" class="editor-date"></div>
+
+                    <div class="mood-selector">
+                        <span class="mood-label">Today I feel:</span>
+                        <div id="moodButtons" class="mood-buttons"></div>
+                    </div>
+
+                    <input type="text" id="entryTitle" class="entry-title" placeholder="Dear Diary...">
+
+                    <textarea id="entryContent" class="entry-content" placeholder="Write your thoughts here..."></textarea>
+
+                    <div class="editor-actions">
+                        <div class="action-group">
+                            <button id="saveBtn" class="button button-save">💾 Save</button>
+                            <button id="cancelBtn" class="button button-cancel">← Back</button>
+                        </div>
+                        <button id="deleteBtn" class="button button-delete" style="display: none;">🗑️ Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let entries = [];
+        let currentEntry = null;
+        const moods = ['😊', '😢', '😴', '😍', '😤', '🤔', '✨', '💖', '🌸', '🦋'];
+
+        // Music Player
+        const musicBtn = document.getElementById('musicBtn');
+        const bgMusic = document.getElementById('bgMusic');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const musicStatus = document.getElementById('musicStatus');
+        let isPlaying = false;
+
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicStatus.textContent = 'Click to play';
+                isPlaying = false;
+            } else {
+                bgMusic.play().catch(err => {
+                    console.log('Add an audio file to enable music playback');
+                });
+                musicStatus.textContent = '♪ Playing...';
+                isPlaying = true;
+            }
+        });
+
+        volumeSlider.addEventListener('input', (e) => {
+            bgMusic.volume = e.target.value / 100;
+        });
+
+        // Page Navigation
+        const pages = {
+            home: document.getElementById('homePage'),
+            list: document.getElementById('listPage'),
+            editor: document.getElementById('editorPage')
+        };
+
+        function showPage(pageName) {
+            Object.values(pages).forEach(page => page.classList.remove('active'));
+            pages[pageName].classList.add('active');
+        }
+
+        // Home Page Buttons
+        document.getElementById('newEntryBtn').addEventListener('click', () => {
+            currentEntry = null;
+            openEditor();
+        });
+
+        document.getElementById('readEntriesBtn').addEventListener('click', () => {
+            showPage('list');
+            renderEntriesList();
+        });
+
+        // Toggle and Close Buttons
+        document.getElementById('toggleListBtn').addEventListener('click', () => {
+            showPage('list');
+            renderEntriesList();
+        });
+
+        document.getElementById('closeListBtn').addEventListener('click', () => {
+            showPage('home');
+        });
+
+        document.getElementById('newEntryFromListBtn').addEventListener('click', () => {
+            currentEntry = null;
+            openEditor();
+        });
+
+        // Editor Functions
+        function openEditor(entry = null) {
+            currentEntry = entry;
+            showPage('editor');
+            
+            // Set date
+            const date = entry ? new Date(entry.date) : new Date();
+            document.getElementById('editorDate').innerHTML = `
+                <div class="date-display">${date.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                })}</div>
+            `;
+            
+            // Render mood buttons
+            renderMoodButtons(entry?.mood || '✨');
+            
+            // Set form values
+            document.getElementById('entryTitle').value = entry?.title || '';
+            document.getElementById('entryContent').value = entry?.content || '';
+            
+            // Show/hide delete button
+            document.getElementById('deleteBtn').style.display = entry ? 'block' : 'none';
+        }
+
+        function renderMoodButtons(selectedMood) {
+            const moodButtonsContainer = document.getElementById('moodButtons');
+            moodButtonsContainer.innerHTML = '';
+            
+            moods.forEach(mood => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'mood-button';
+                button.textContent = mood;
+                if (mood === selectedMood) {
+                    button.classList.add('selected');
+                }
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.mood-button').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                    button.classList.add('selected');
+                });
+                moodButtonsContainer.appendChild(button);
+            });
+        }
+
+        // Save Entry
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            const title = document.getElementById('entryTitle').value.trim();
+            const content = document.getElementById('entryContent').value.trim();
+            const selectedMoodBtn = document.querySelector('.mood-button.selected');
+            const mood = selectedMoodBtn ? selectedMoodBtn.textContent : '✨';
+            
+            if (!title || !content) {
+                alert('Please fill in both title and content 💭');
+                return;
+            }
+            
+            if (currentEntry) {
+                // Update existing entry
+                const index = entries.findIndex(e => e.id === currentEntry.id);
+                entries[index] = {
+                    ...currentEntry,
+                    title,
+                    content,
+                    mood
+                };
+            } else {
+                // Create new entry
+                const newEntry = {
+                    id: Date.now().toString(),
+                    title,
+                    content,
+                    mood,
+                    date: new Date().toISOString()
+                };
+                entries.unshift(newEntry);
+            }
+            
+            saveToLocalStorage();
+            showPage('home');
+        });
+
+        // Cancel
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            showPage('home');
+        });
+
+        // Delete Entry
+        document.getElementById('deleteBtn').addEventListener('click', () => {
+            if (!currentEntry) return;
+            
+            if (confirm('Are you sure you want to tear out this page? 📄')) {
+                entries = entries.filter(e => e.id !== currentEntry.id);
+                saveToLocalStorage();
+                showPage('home');
+            }
+        });
+
+        // Render Entries List
+        function renderEntriesList() {
+            const grid = document.getElementById('entriesGrid');
+            
+            if (entries.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📖</div>
+                        <p class="empty-text">Your diary is empty</p>
+                        <p class="empty-subtext">Start writing your story...</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = entries.map(entry => {
+                const date = new Date(entry.date);
+                return `
+                    <button class="entry-card" onclick="editEntry('${entry.id}')">
+                        <div class="entry-header">
+                            <span class="entry-mood">${entry.mood || '✨'}</span>
+                            <span class="entry-date">${date.toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric'
+                            })}</span>
+                        </div>
+                        <h3 class="entry-card-title">${escapeHtml(entry.title)}</h3>
+                        <p class="entry-preview">${escapeHtml(entry.content)}</p>
+                        <div class="entry-corner">
+                            <div class="corner-decoration"></div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Edit Entry
+        function editEntry(entryId) {
+            const entry = entries.find(e => e.id === entryId);
+            if (entry) {
+                openEditor(entry);
+            }
+        }
+
+        // Local Storage
+        function saveToLocalStorage() {
+            localStorage.setItem('diaryEntries', JSON.stringify(entries));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('diaryEntries');
+            if (saved) {
+                entries = JSON.parse(saved);
+            }
+        }
+
+        // Utility function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        loadFromLocalStorage();
+
+        // Make editEntry available globally
+        window.editEntry = editEntry;
+    </script>
+</body>
+</html>
